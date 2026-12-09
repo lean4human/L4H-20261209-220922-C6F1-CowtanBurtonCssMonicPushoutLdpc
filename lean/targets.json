@@ -9,5 +9,34 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261209-220922-C6F1-CowtanBurtonCssMonicPushoutLdpc",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Let $n$ range over $\\mathbb N$. For each $n$, let $C_n \\xleftarrow{f_n} A_n \\xrightarrow{g_n} D_n$ be a span of based binary chain complexes concentrated in degrees $2,1,0$. Each complex is the $Z$-type complex of a CSS code. Both legs are basis-preserving chain maps and are injective in each degree.\n\nLet $Q_n$ be the pushout with the basis obtained in each degree by identifying $f_n(a)$ with $g_n(a)$ in the disjoint union of the two input bases for every apex basis element $a$. The differentials are induced by the direct sum differentials, so $\\partial^{Q_n}[x]=[\\partial x]$.\n\nCall a family LDPC if one constant, independent of $n$, bounds the Hamming weight of every row and every column of both differential matrices of every member. Prove that if the three families $(A_n)_n$, $(C_n)_n$, and $(D_n)_n$ are LDPC, then the family of CSS codes with $Z$-type complexes $(Q_n)_n$ is LDPC.",
+          "title": "Cowtan–Burton Conjecture D.1 on LDPC pushouts of basis-preserving monic CSS spans",
+          "value": "The conjecture asks whether degreewise injective, basis-preserving gluing preserves a uniform bound on check weights and on the number of checks involving each qubit throughout a family of CSS codes."
+        },
+        "zh": {
+          "statement": "令 $n$ 遍历 $\\mathbb N$。对每个 $n$，设 $C_n \\xleftarrow{f_n} A_n \\xrightarrow{g_n} D_n$ 是由集中在次数 $2,1,0$ 的带基二元链复形组成的跨度。每个链复形都是一个 CSS 码的 $Z$ 型复形。两条腿都是保基链映射，且在每个次数上均为单射。\n\n取推出 $Q_n$，其各次数上的基由两端复形的基取不交并，再对每个中间复形 $A_n$ 的基向量 $a$ 认同 $f_n(a)$ 与 $g_n(a)$ 而得。推出的微分由直和的微分诱导，即 $\\partial^{Q_n}[x]=[\\partial x]$。\n\n若存在一个与 $n$ 无关的常数，使族中每个成员的两个微分矩阵的每一行和每一列的汉明重量均不超过该常数，则称该族为 LDPC。证明若 $(A_n)_n$、$(C_n)_n$、$(D_n)_n$ 三族均为 LDPC，则以 $(Q_n)_n$ 为 $Z$ 型复形的 CSS 码族也是 LDPC。",
+          "title": "保基单态 CSS 跨度的推出保持 LDPC（Cowtan–Burton 猜想 D.1）",
+          "value": "该猜想研究逐次单射的保基粘合是否在整个 CSS 码族上保持校验重量与每个量子比特参与的校验数的一致有界性。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Alexander Cowtan",
+          "Simon Burton"
+        ],
+        "locator": "Appendix D, Conjecture D.1 and the following sentence on parameterization, printed p. 50 (PDF page 50).",
+        "path": "README.md",
+        "prior_credit": "Cowtan and Burton prove LDPC closure for separated Z-merges in Lemma 5.18 and pose the general basis-preserving monic-span conjecture in Appendix D. TrureTuring’s fixed Lean theorem D5.S3.Quantum.Information.CssMonicPushoutLdpc.result proves the uniform weight statement for arbitrary natural-number-indexed families.",
+        "revision": "96c92fc2e5b887c19c56f8671db162794ad8cb44",
+        "sha256": "82d8e0c8f7d88ade5996815b4c87961fef61f33cb423799420d48afe6575a7f1"
+      },
+      "state": "preparing",
+      "target_digest": "d23b9223c176d155e2327aa8ba65ce006b558ee2d8a1e2275ffae8163af8d312"
+    }
+  }
 }
