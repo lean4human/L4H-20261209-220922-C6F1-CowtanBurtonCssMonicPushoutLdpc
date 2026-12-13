@@ -1,0 +1,112 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $n$ range over $\\mathbb N$. For each $n$, let $C_n \\xleftarrow{f_n} A_n \\xrightarrow{g_n} D_n$ be a span of based binary chain complexes concentrated in degrees $2,1,0$.",
+      "id": "indexed-span",
+      "lean_fragment": "∀ (A C D : ℕ → BasedComplex) (φ : ∀ n, BPChainMap (A n) (C n)) (ψ : ∀ n, BPChainMap (A n) (D n))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "be a span of based binary chain complexes concentrated in degrees $2,1,0$. Each complex is the $Z$-type complex of a CSS code.",
+      "id": "finite-binary-css",
+      "lean_fragment": "structure CowtanBurtonD1.BasedComplex where\n  dim : Fin 3 → ℕ\n  d2 : Matrix (Fin (dim 1)) (Fin (dim 2)) (ZMod 2)\n  d1 : Matrix (Fin (dim 0)) (Fin (dim 1)) (ZMod 2)\n  comp : d1 * d2 = 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Both legs are basis-preserving chain maps and are injective in each degree.",
+      "id": "basis-preserving-monic",
+      "lean_fragment": "def CowtanBurtonD1.basisMatrix {m n : ℕ} (φ : Fin m → Fin n) : Matrix (Fin n) (Fin m) (ZMod 2) :=\n  fun j a => if φ a = j then 1 else 0\n\n/-- A basis-preserving chain map `f : A → C` (Definition 3.4): in each degree its matrix maps basis elements to basis\nelements, so it is given by functions `fᵢ` on the bases, and it commutes with the differentials. -/\nstructure CowtanBurtonD1.BPChainMap (A C : BasedComplex) where\n  f : ∀ i : Fin 3, Fin (A.dim i) → Fin (C.dim i)\n  comm2 : C.d2 * basisMatrix (f 2) = basisMatrix (f 1) * A.d2\n  comm1 : C.d1 * basisMatrix (f 1) = basisMatrix (f 0) * A.d1\n\n/-- A chain map of complexes of finite-dimensional `𝔽₂`-vector spaces is monic exactly when it is injective in every\ndegree; for a basis-preserving map this says that each linear map `basisMatrix (f i)` is injective. -/\ndef CowtanBurtonD1.BPChainMap.Monic {A C : BasedComplex} (φ : BPChainMap A C) : Prop :=\n  ∀ i : Fin 3, Function.Injective (basisMatrix (φ.f i)).mulVec",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $Q_n$ be the pushout with the basis obtained in each degree by identifying $f_n(a)$ with $g_n(a)$ in the disjoint union of the two input bases for every apex basis element $a$.",
+      "id": "pushout-bases",
+      "lean_fragment": "def CowtanBurtonD1.glue {A C D : BasedComplex} (φ : BPChainMap A C) (ψ : BPChainMap A D) (i : Fin 3) :\n    Fin (C.dim i) ⊕ Fin (D.dim i) → Fin (C.dim i) ⊕ Fin (D.dim i) → Prop :=\n  fun x y => ∃ a, x = Sum.inl (φ.f i a) ∧ y = Sum.inr (ψ.f i a)\n\n/-- The basis of `Qᵢ = (C ⊕ D)ᵢ / fᵢ ∼ gᵢ` (Lemma 5.4: the basis-preserving choice of pushout). -/\nabbrev CowtanBurtonD1.PBasis {A C D : BasedComplex} (φ : BPChainMap A C) (ψ : BPChainMap A D) (i : Fin 3) : Type :=\n  Quot (glue φ ψ i)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The differentials are induced by the direct sum differentials, so $\\partial^{Q_n}[x]=[\\partial x]$.",
+      "id": "induced-differentials",
+      "lean_fragment": "def CowtanBurtonD1.sumD2 (C D : BasedComplex) :\n    Matrix (Fin (C.dim 1) ⊕ Fin (D.dim 1)) (Fin (C.dim 2) ⊕ Fin (D.dim 2)) (ZMod 2) :=\n  Matrix.fromBlocks C.d2 0 0 D.d2\n\ndef CowtanBurtonD1.sumD1 (C D : BasedComplex) :\n    Matrix (Fin (C.dim 0) ⊕ Fin (D.dim 0)) (Fin (C.dim 1) ⊕ Fin (D.dim 1)) (ZMod 2) :=\n  Matrix.fromBlocks C.d1 0 0 D.d1\n\n/-- The pushout differential `∂Q [y] = [∂ y]`: the column of the class `Y` is the image in `Q` of the column of a\nrepresentative of `Y`, where the image of a vector `v` has coefficient `Σ_{x ∈ X} v_x` at the class `X`. -/\nnoncomputable def CowtanBurtonD1.pushoutD2 {A C D : BasedComplex} (φ : BPChainMap A C) (ψ : BPChainMap A D) :\n    Matrix (PBasis φ ψ 1) (PBasis φ ψ 2) (ZMod 2) := by\n  classical\n  exact fun X Y => ∑ x ∈ Finset.univ.filter (fun x => Quot.mk _ x = X), sumD2 C D x (Quot.out Y)\n\nnoncomputable def CowtanBurtonD1.pushoutD1 {A C D : BasedComplex} (φ : BPChainMap A C) (ψ : BPChainMap A D) :\n    Matrix (PBasis φ ψ 0) (PBasis φ ψ 1) (ZMod 2) := by\n  classical\n  exact fun X Y => ∑ x ∈ Finset.univ.filter (fun x => Quot.mk _ x = X), sumD1 C D x (Quot.out Y)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Call a family LDPC if one constant, independent of $n$, bounds the Hamming weight of every row and every column of both differential matrices of every member.",
+      "id": "uniform-ldpc",
+      "lean_fragment": "noncomputable def CowtanBurtonD1.maxRowWeight {ι κ : Type*} [Fintype ι] [Fintype κ] (M : Matrix ι κ (ZMod 2)) : ℕ := by\n  classical\n  exact Finset.univ.sup fun i => (Finset.univ.filter fun j => M i j ≠ 0).card\n\n/-- The largest Hamming weight of a column of `M`. -/\nnoncomputable def CowtanBurtonD1.maxColWeight {ι κ : Type*} [Fintype ι] [Fintype κ] (M : Matrix ι κ (ZMod 2)) : ℕ :=\n  maxRowWeight Mᵀ\n\n/-- A family of codes is LDPC (Section 4.1): the Hamming weight of each column and row in each differential is bounded\nuniformly over the family. -/\ndef CowtanBurtonD1.IsLDPC (d2w d1w : ℕ → ℕ × ℕ) : Prop :=\n  ∃ w : ℕ, ∀ n, (d2w n).1 ≤ w ∧ (d2w n).2 ≤ w ∧ (d1w n).1 ≤ w ∧ (d1w n).2 ≤ w\n\n/-- The (row, column) weight pairs of the two differentials of a based complex. -/\nnoncomputable def CowtanBurtonD1.weights2 (E : BasedComplex) : ℕ × ℕ := (maxRowWeight E.d2, maxColWeight E.d2)\nnoncomputable def CowtanBurtonD1.weights1 (E : BasedComplex) : ℕ × ℕ := (maxRowWeight E.d1, maxColWeight E.d1)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Prove that if the three families $(A_n)_n$, $(C_n)_n$, and $(D_n)_n$ are LDPC, then the family of CSS codes with $Z$-type complexes $(Q_n)_n$ is LDPC.",
+      "id": "ldpc-closure",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ (A C D : ℕ → BasedComplex) (φ : ∀ n, BPChainMap (A n) (C n)) (ψ : ∀ n, BPChainMap (A n) (D n)),\n    (∀ n, (φ n).Monic) → (∀ n, (ψ n).Monic) →\n    IsLDPC (fun n => weights2 (A n)) (fun n => weights1 (A n)) →\n    IsLDPC (fun n => weights2 (C n)) (fun n => weights1 (C n)) →\n    IsLDPC (fun n => weights2 (D n)) (fun n => weights1 (D n)) →\n    IsLDPC (fun n => (maxRowWeight (pushoutD2 (φ n) (ψ n)), maxColWeight (pushoutD2 (φ n) (ψ n))))\n      (fun n => (maxRowWeight (pushoutD1 (φ n) (ψ n)), maxColWeight (pushoutD1 (φ n) (ψ n))))",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-96c92fc2e5b887c19c56f8671db162794ad8cb44",
+  "reading": {
+    "en": {
+      "contribution": "The frozen proposition quantifies over arbitrary natural-number-indexed families of basis-preserving monic spans of binary CSS complexes. It records the quotient differentials explicitly and asserts one uniform bound covering all their row and column weights.",
+      "credit": "Alexander Cowtan and Simon Burton posed the general conjecture in Appendix D and proved closure for separated Z-merges in Lemma Five dot Eighteen. Trureturing later formalized and proved the full uniform weight implication.",
+      "motivation": "CSS code surgery can identify basis vectors in both input codes. The conjecture asks whether these identifications preserve uniformly sparse checks and uniformly bounded participation of each qubit across a family.",
+      "statement": "Let $n$ range over $\\mathbb N$. For each $n$, let $C_n \\xleftarrow{f_n} A_n \\xrightarrow{g_n} D_n$ be a span of based binary chain complexes concentrated in degrees $2,1,0$. Each complex is the $Z$-type complex of a CSS code. Both legs are basis-preserving chain maps and are injective in each degree.\n\nLet $Q_n$ be the pushout with the basis obtained in each degree by identifying $f_n(a)$ with $g_n(a)$ in the disjoint union of the two input bases for every apex basis element $a$. The differentials are induced by the direct sum differentials, so $\\partial^{Q_n}[x]=[\\partial x]$.\n\nCall a family LDPC if one constant, independent of $n$, bounds the Hamming weight of every row and every column of both differential matrices of every member. Prove that if the three families $(A_n)_n$, $(C_n)_n$, and $(D_n)_n$ are LDPC, then the family of CSS codes with $Z$-type complexes $(Q_n)_n$ is LDPC.",
+      "title": "Cowtan–Burton Conjecture D.1 on LDPC pushouts of basis-preserving monic CSS spans"
+    },
+    "zh": {
+      "contribution": "冻结命题量化任意以自然数为索引的二元 CSS 复形族及其保基单态跨度，明确构造商上的两个微分，并要求一个与索引无关的上界同时控制两个矩阵的全部行重量与列重量。",
+      "credit": "亚历山大·考坦与西蒙·伯顿在附录 D 提出一般猜想，并在第五点十八号引理证明分离的 Z 型合并保持低密度奇偶校验性质。Trureturing 随后形式化并证明了完整的一致有界结论。",
+      "motivation": "CSS 码手术会认同两个输入码中的部分基向量。该猜想问这种粘合能否在整个码族上保持校验重量和每个量子比特参与校验数的一致有界性。",
+      "statement": "令 $n$ 遍历 $\\mathbb N$。对每个 $n$，设 $C_n \\xleftarrow{f_n} A_n \\xrightarrow{g_n} D_n$ 是由集中在次数 $2,1,0$ 的带基二元链复形组成的跨度。每个链复形都是一个 CSS 码的 $Z$ 型复形。两条腿都是保基链映射，且在每个次数上均为单射。\n\n取推出 $Q_n$，其各次数上的基由两端复形的基取不交并，再对每个中间复形 $A_n$ 的基向量 $a$ 认同 $f_n(a)$ 与 $g_n(a)$ 而得。推出的微分由直和的微分诱导，即 $\\partial^{Q_n}[x]=[\\partial x]$。\n\n若存在一个与 $n$ 无关的常数，使族中每个成员的两个微分矩阵的每一行和每一列的汉明重量均不超过该常数，则称该族为 LDPC。证明若 $(A_n)_n$、$(C_n)_n$、$(D_n)_n$ 三族均为 LDPC，则以 $(Q_n)_n$ 为 $Z$ 型复形的 CSS 码族也是 LDPC。",
+      "title": "保基单态 CSS 跨度的推出保持 LDPC（Cowtan–Burton 猜想 D.1）"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-220922-C6F1-CowtanBurtonCssMonicPushoutLdpc",
+  "review_scope": {
+    "boundary_cases": "The matrices and quotient bases allow zero dimensions and hence empty rows, columns and supports. When the apex has only zero spaces the pushout is the degreewise direct sum.",
+    "correspondence": {
+      "conclusion": "There is a single bound on every row and column of both pushout differentials over the whole family. Transposition supplies the dual CSS data.",
+      "correspondence": "The frozen target quantifies over natural-number-indexed families, implements the basis-preserving representative specified in Lemma Five dot Four, and compares the two pushout weight pairs by the exact family predicate from Section Four dot One.",
+      "definitions": "The frozen matrices describe the Z-type length-two binary chain complex, its basis-preserving chain maps, the degreewise quotient basis and induced differentials, and the four support maxima used in the LDPC test.",
+      "hypotheses": "Each index has a common apex and two feet with basis-preserving chain maps that are monic in each degree. The apex and the two feet are three LDPC families with separate uniform bounds.",
+      "reviewer": "site-review-FOyyOlw2cf1UHivhuejnPFI8avAIH0WFflFdscLyGR8",
+      "scope": "The frozen proposition covers the general LDPC closure of Conjecture D One under the arbitrary natural-indexed-family interpretation. The separately stated homology and code-distance questions concern other properties of pushouts.",
+      "source_statement": "Appendix D, Conjecture D One on page fifty, asks whether a family of pushouts of basis-preserving monic spans of quantum LDPC CSS complexes is LDPC. The following sentence requests a precise interpretation of parameterization."
+    },
+    "dependencies": "The original definitions are in Definition Three dot Four, Section Four dot One, Definition Five dot One and Lemma Five dot Four. The target encodes the data using Mathlib matrices, finite bases, binary scalars and quotients.",
+    "domains": "All indices are natural numbers. Each family member is a finite based binary complex supported in degrees zero, one and two, with no dimension growth restriction.",
+    "nonvacuity": "Constant families of identity spans satisfy the hypotheses. Zero-differential complexes whose finite dimensions grow with the index also supply examples with uniformly bounded weights.",
+    "preparer": "site-publication-96c92fc2e5b887c19c56f8671db162794ad8cb44",
+    "reviewer": "site-review-FOyyOlw2cf1UHivhuejnPFI8avAIH0WFflFdscLyGR8",
+    "source_sha256": "82d8e0c8f7d88ade5996815b4c87961fef61f33cb423799420d48afe6575a7f1",
+    "target_digest": "d23b9223c176d155e2327aa8ba65ce006b558ee2d8a1e2275ffae8163af8d312"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Alexander Cowtan",
+      "Simon Burton"
+    ],
+    "locator": "Appendix D, Conjecture D.1 and the following sentence on parameterization, printed p. 50 (PDF page 50).",
+    "path": "README.md",
+    "prior_credit": "Cowtan and Burton prove LDPC closure for separated Z-merges in Lemma 5.18 and pose the general basis-preserving monic-span conjecture in Appendix D. TrureTuring’s fixed Lean theorem D5.S3.Quantum.Information.CssMonicPushoutLdpc.result proves the uniform weight statement for arbitrary natural-number-indexed families.",
+    "revision": "96c92fc2e5b887c19c56f8671db162794ad8cb44",
+    "sha256": "82d8e0c8f7d88ade5996815b4c87961fef61f33cb423799420d48afe6575a7f1"
+  },
+  "source_digest": "82d8e0c8f7d88ade5996815b4c87961fef61f33cb423799420d48afe6575a7f1",
+  "sources": {
+    "README.md": {
+      "sha256": "82d8e0c8f7d88ade5996815b4c87961fef61f33cb423799420d48afe6575a7f1"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.Data.Matrix.Block\nimport Mathlib.Data.Finsupp.Basic\nimport Mathlib.Data.ZMod.Basic\nimport Mathlib.CategoryTheory.Limits.Types.Pushouts\n\nopen Matrix\n\n/-- A based length-2 chain complex `C₂ → C₁ → C₀` over `𝔽₂`: the basis of `Cᵢ` is `Fin (dim i)` and the differentials\n`∂₂ : C₂ → C₁`, `∂₁ : C₁ → C₀` are matrices with `∂₁ ∂₂ = 0`. -/\nstructure CowtanBurtonD1.BasedComplex where\n  dim : Fin 3 → ℕ\n  d2 : Matrix (Fin (dim 1)) (Fin (dim 2)) (ZMod 2)\n  d1 : Matrix (Fin (dim 0)) (Fin (dim 1)) (ZMod 2)\n  comp : d1 * d2 = 0\n\nopen CowtanBurtonD1\n\n/-- The matrix of the linear map sending the basis vector `a` to the basis vector `φ a`. -/\ndef CowtanBurtonD1.basisMatrix {m n : ℕ} (φ : Fin m → Fin n) : Matrix (Fin n) (Fin m) (ZMod 2) :=\n  fun j a => if φ a = j then 1 else 0\n\n/-- A basis-preserving chain map `f : A → C` (Definition 3.4): in each degree its matrix maps basis elements to basis\nelements, so it is given by functions `fᵢ` on the bases, and it commutes with the differentials. -/\nstructure CowtanBurtonD1.BPChainMap (A C : BasedComplex) where\n  f : ∀ i : Fin 3, Fin (A.dim i) → Fin (C.dim i)\n  comm2 : C.d2 * basisMatrix (f 2) = basisMatrix (f 1) * A.d2\n  comm1 : C.d1 * basisMatrix (f 1) = basisMatrix (f 0) * A.d1\n\n/-- A chain map of complexes of finite-dimensional `𝔽₂`-vector spaces is monic exactly when it is injective in every\ndegree; for a basis-preserving map this says that each linear map `basisMatrix (f i)` is injective. -/\ndef CowtanBurtonD1.BPChainMap.Monic {A C : BasedComplex} (φ : BPChainMap A C) : Prop :=\n  ∀ i : Fin 3, Function.Injective (basisMatrix (φ.f i)).mulVec\n\n/-- The identification `fᵢ(a) ∼ gᵢ(a)` on the disjoint union of the bases of `Cᵢ` and `Dᵢ`. -/\ndef CowtanBurtonD1.glue {A C D : BasedComplex} (φ : BPChainMap A C) (ψ : BPChainMap A D) (i : Fin 3) :\n    Fin (C.dim i) ⊕ Fin (D.dim i) → Fin (C.dim i) ⊕ Fin (D.dim i) → Prop :=\n  fun x y => ∃ a, x = Sum.inl (φ.f i a) ∧ y = Sum.inr (ψ.f i a)\n\n/-- The basis of `Qᵢ = (C ⊕ D)ᵢ / fᵢ ∼ gᵢ` (Lemma 5.4: the basis-preserving choice of pushout). -/\nabbrev CowtanBurtonD1.PBasis {A C D : BasedComplex} (φ : BPChainMap A C) (ψ : BPChainMap A D) (i : Fin 3) : Type :=\n  Quot (glue φ ψ i)\n\nprivate noncomputable instance pbasisFintype {A C D : BasedComplex} (φ : BPChainMap A C) (ψ : BPChainMap A D) (i : Fin 3) :\n    Fintype (PBasis φ ψ i) := by\n  classical\n  exact Fintype.ofFinite _\n\n/-- The differentials of `(C ⊕ D)`. -/\ndef CowtanBurtonD1.sumD2 (C D : BasedComplex) :\n    Matrix (Fin (C.dim 1) ⊕ Fin (D.dim 1)) (Fin (C.dim 2) ⊕ Fin (D.dim 2)) (ZMod 2) :=\n  Matrix.fromBlocks C.d2 0 0 D.d2\n\ndef CowtanBurtonD1.sumD1 (C D : BasedComplex) :\n    Matrix (Fin (C.dim 0) ⊕ Fin (D.dim 0)) (Fin (C.dim 1) ⊕ Fin (D.dim 1)) (ZMod 2) :=\n  Matrix.fromBlocks C.d1 0 0 D.d1\n\n/-- The pushout differential `∂Q [y] = [∂ y]`: the column of the class `Y` is the image in `Q` of the column of a\nrepresentative of `Y`, where the image of a vector `v` has coefficient `Σ_{x ∈ X} v_x` at the class `X`. -/\nnoncomputable def CowtanBurtonD1.pushoutD2 {A C D : BasedComplex} (φ : BPChainMap A C) (ψ : BPChainMap A D) :\n    Matrix (PBasis φ ψ 1) (PBasis φ ψ 2) (ZMod 2) := by\n  classical\n  exact fun X Y => ∑ x ∈ Finset.univ.filter (fun x => Quot.mk _ x = X), sumD2 C D x (Quot.out Y)\n\nnoncomputable def CowtanBurtonD1.pushoutD1 {A C D : BasedComplex} (φ : BPChainMap A C) (ψ : BPChainMap A D) :\n    Matrix (PBasis φ ψ 0) (PBasis φ ψ 1) (ZMod 2) := by\n  classical\n  exact fun X Y => ∑ x ∈ Finset.univ.filter (fun x => Quot.mk _ x = X), sumD1 C D x (Quot.out Y)\n\n/-- The largest Hamming weight of a row of `M`. -/\nnoncomputable def CowtanBurtonD1.maxRowWeight {ι κ : Type*} [Fintype ι] [Fintype κ] (M : Matrix ι κ (ZMod 2)) : ℕ := by\n  classical\n  exact Finset.univ.sup fun i => (Finset.univ.filter fun j => M i j ≠ 0).card\n\n/-- The largest Hamming weight of a column of `M`. -/\nnoncomputable def CowtanBurtonD1.maxColWeight {ι κ : Type*} [Fintype ι] [Fintype κ] (M : Matrix ι κ (ZMod 2)) : ℕ :=\n  maxRowWeight Mᵀ\n\n/-- A family of codes is LDPC (Section 4.1): the Hamming weight of each column and row in each differential is bounded\nuniformly over the family. -/\ndef CowtanBurtonD1.IsLDPC (d2w d1w : ℕ → ℕ × ℕ) : Prop :=\n  ∃ w : ℕ, ∀ n, (d2w n).1 ≤ w ∧ (d2w n).2 ≤ w ∧ (d1w n).1 ≤ w ∧ (d1w n).2 ≤ w\n\n/-- The (row, column) weight pairs of the two differentials of a based complex. -/\nnoncomputable def CowtanBurtonD1.weights2 (E : BasedComplex) : ℕ × ℕ := (maxRowWeight E.d2, maxColWeight E.d2)\nnoncomputable def CowtanBurtonD1.weights1 (E : BasedComplex) : ℕ × ℕ := (maxRowWeight E.d1, maxColWeight E.d1)\n\n/-- Conjecture D.1, for a family of basis-preserving monic spans `C(n) ← A(n) → D(n)` parameterised by `n ∈ ℕ` whose\napex and feet are Z-type complexes of quantum LDPC codes: the family of pushouts `Q(n)` is also LDPC. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (A C D : ℕ → BasedComplex) (φ : ∀ n, BPChainMap (A n) (C n)) (ψ : ∀ n, BPChainMap (A n) (D n)),\n    (∀ n, (φ n).Monic) → (∀ n, (ψ n).Monic) →\n    IsLDPC (fun n => weights2 (A n)) (fun n => weights1 (A n)) →\n    IsLDPC (fun n => weights2 (C n)) (fun n => weights1 (C n)) →\n    IsLDPC (fun n => weights2 (D n)) (fun n => weights1 (D n)) →\n    IsLDPC (fun n => (maxRowWeight (pushoutD2 (φ n) (ψ n)), maxColWeight (pushoutD2 (φ n) (ψ n))))\n      (fun n => (maxRowWeight (pushoutD1 (φ n) (ψ n)), maxColWeight (pushoutD1 (φ n) (ψ n))))\n",
+    "state": "preparing",
+    "target_digest": "d23b9223c176d155e2327aa8ba65ce006b558ee2d8a1e2275ffae8163af8d312"
+  },
+  "target_id": "proposition"
+}
