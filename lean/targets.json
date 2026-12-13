@@ -24,6 +24,30 @@
           "value": "该猜想研究逐次单射的保基粘合是否在整个 CSS 码族上保持校验重量与每个量子比特参与的校验数的一致有界性。"
         }
       },
+      "review": {
+        "boundary_cases": "The matrices and quotient bases allow zero dimensions and hence empty rows, columns and supports. When the apex has only zero spaces the pushout is the degreewise direct sum.",
+        "correspondence": {
+          "conclusion": "There is a single bound on every row and column of both pushout differentials over the whole family. Transposition supplies the dual CSS data.",
+          "correspondence": "The frozen target quantifies over natural-number-indexed families, implements the basis-preserving representative specified in Lemma Five dot Four, and compares the two pushout weight pairs by the exact family predicate from Section Four dot One.",
+          "definitions": "The frozen matrices describe the Z-type length-two binary chain complex, its basis-preserving chain maps, the degreewise quotient basis and induced differentials, and the four support maxima used in the LDPC test.",
+          "hypotheses": "Each index has a common apex and two feet with basis-preserving chain maps that are monic in each degree. The apex and the two feet are three LDPC families with separate uniform bounds.",
+          "reviewer": "site-review-FOyyOlw2cf1UHivhuejnPFI8avAIH0WFflFdscLyGR8",
+          "scope": "The frozen proposition covers the general LDPC closure of Conjecture D One under the arbitrary natural-indexed-family interpretation. The separately stated homology and code-distance questions concern other properties of pushouts.",
+          "source_statement": "Appendix D, Conjecture D One on page fifty, asks whether a family of pushouts of basis-preserving monic spans of quantum LDPC CSS complexes is LDPC. The following sentence requests a precise interpretation of parameterization."
+        },
+        "dependencies": "The original definitions are in Definition Three dot Four, Section Four dot One, Definition Five dot One and Lemma Five dot Four. The target encodes the data using Mathlib matrices, finite bases, binary scalars and quotients.",
+        "domains": "All indices are natural numbers. Each family member is a finite based binary complex supported in degrees zero, one and two, with no dimension growth restriction.",
+        "evidence": {
+          "audit_sha256": "420a8eb75b472e89e356f9cb7e70f87796828f4400ce7ef5618bc8d79a912505",
+          "owner_pull_request": 1,
+          "proposal_sha256": "4a6dd5b1cc59ba05a44632a7c2e17c907051ddeacf8e5ce9444f5f4032b8d271"
+        },
+        "nonvacuity": "Constant families of identity spans satisfy the hypotheses. Zero-differential complexes whose finite dimensions grow with the index also supply examples with uniformly bounded weights.",
+        "preparer": "site-publication-96c92fc2e5b887c19c56f8671db162794ad8cb44",
+        "reviewer": "site-review-FOyyOlw2cf1UHivhuejnPFI8avAIH0WFflFdscLyGR8",
+        "source_sha256": "82d8e0c8f7d88ade5996815b4c87961fef61f33cb423799420d48afe6575a7f1",
+        "target_digest": "d23b9223c176d155e2327aa8ba65ce006b558ee2d8a1e2275ffae8163af8d312"
+      },
       "source": {
         "authors": [
           "Alexander Cowtan",
@@ -35,7 +59,7 @@
         "revision": "96c92fc2e5b887c19c56f8671db162794ad8cb44",
         "sha256": "82d8e0c8f7d88ade5996815b4c87961fef61f33cb423799420d48afe6575a7f1"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "d23b9223c176d155e2327aa8ba65ce006b558ee2d8a1e2275ffae8163af8d312"
     }
   }
